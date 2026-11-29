@@ -1,11 +1,11 @@
 {
-  "version": "0.1.10.4",
+  "version": "0.1.10.5",
   "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both",
   "homepage": "https://github.com/danalec/rgy",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgy/releases",
-  "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.1.10.4/rgy-v0.1.10.4-x86_64-windows.zip",
-  "hash": "sha256:301cb5d5c9ea84f2ff070c26442ca21c383964d94912e5f7e012cb909abac212",
+  "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.1.10.5/rgy-v0.1.10.5-x86_64-windows.zip",
+  "hash": "sha256:ecc22a9a1e290efa37c524712f511bef361d0f0ec6e351aea2bfd79fb99ce8bb",
   "bin": [
     "rgy.exe",
     "rgy-autostart.exe",
