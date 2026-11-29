@@ -100,6 +100,14 @@ function Invoke-WebRequest {
 function Get-Service {
     param($Name)
     if ($env:RGY_TEST_SERVICE -eq '1') { return [pscustomobject]@{ Name = $Name; Status = 'Running' } }
+    # The service the installer puts in place is there only AFTER the
+    # installer has run: the hook asks the machine, and the machine only
+    # answers after the install. Without this the hook's question and the
+    # machine's answer would be the same moment, and the check would
+    # prove nothing.
+    if ($env:RGY_TEST_SERVICE_AFTER -eq '1' -and $script:started.Count -gt 0) {
+        return [pscustomobject]@{ Name = $Name; Status = 'Running' }
+    }
     return $null
 }
 function Read-Host {
@@ -249,20 +257,32 @@ $r = Invoke-Hook -Lines $hook -Version '0.1.10.4' -Installer 'msi'
 Check ($r.Web.Count -eq 0 -and $r.Started.Count -eq 0) "on a release without the service's MSI, RGY_INSTALLER=msi downloads nothing"
 Check (($r.Said -join "`n") -match 'has no installer that carries the service') "and says why"
 
+$env:RGY_TEST_SERVICE_AFTER = '1'
 $r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi' -InstallDir 'D:\Tools\rgy'
 Check ($r.Web.Count -eq 2 -and $r.Web[0] -eq $msiUrl -and $r.Web[1] -eq "$msiUrl.sha256") "the installer and its published digest are fetched: $($r.Web -join ' ; ')"
 Check ($r.Started.Count -eq 1 -and $r.Started[0].FilePath -eq 'msiexec.exe') "msiexec is run, once"
 $arguments = ($r.Started[0].Arguments -join ' ')
-Check ($arguments -match '^/i .*rgy-0\.1\.10\.5-x86_64\.msi.* /passive /norestart.*INSTALLFOLDER="D:\\Tools\\rgy"$') "with the folder the user named: $arguments"
+Check ($arguments -match '^/i .*rgy-0\.1\.10\.5-x86_64\.msi.* /passive /norestart.*INSTALLFOLDER="D:\\Tools\\rgy".*$') "with the folder the user named: $arguments"
+Check ($arguments -match 'STARTDAEMON=1') "and the service is asked for, whatever an earlier install remembered: $arguments"
+Check ($arguments -match ("RGY_USER=" + [regex]::Escape($env:USERNAME))) "and the account it serves is this user's, not the elevated installer's: $arguments"
 Check ($r.Started[0].Verb -eq 'RunAs') "and the one elevation, for the installer"
-Check (($r.Said -join "`n") -match 'service is installed and running') "and it says the service is installed"
+Check (($r.Said -join "`n") -match 'service is installed and running') "and it says the service is installed, because the machine has it"
+
+# The installer exits 0 and the service is not there: the files are there,
+# the daemon is not, and the hook says THAT -- the exit code is not the
+# service.
+$env:RGY_TEST_SERVICE_AFTER = '0'
+$r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi' -InstallDir 'D:\Tools\rgy'
+Check (($r.Said -join "`n") -match 'the service is NOT there') "an installer that exits 0 without the service is not read as a service: $($r.Said -join ' ; ')"
+Check (($r.Said -join "`n") -notmatch 'service is installed and running') "and the success message is not said"
+Remove-Item Env:\RGY_TEST_SERVICE_AFTER
 
 $r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi' -Interactive
 Check ($r.Prompts.Count -eq 1) "with no folder named, somebody at the keyboard is asked"
 Check ((($r.Started[0].Arguments -join ' ')) -notmatch 'INSTALLFOLDER') "an empty answer is the installer's own folder: $(($r.Started[0].Arguments -join ' '))"
 $env:RGY_TEST_READHOST = 'E:\rgy'
 $r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi' -Interactive
-Check ((($r.Started[0].Arguments -join ' ')) -match 'INSTALLFOLDER="E:\\rgy"$') "and the answer is the folder: $(($r.Started[0].Arguments -join ' '))"
+Check ((($r.Started[0].Arguments -join ' ')) -match 'INSTALLFOLDER="E:\\rgy"') "and the answer is the folder: $(($r.Started[0].Arguments -join ' '))"
 $r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi'
 Check ($r.Prompts.Count -eq 0) "a scripted install is not asked for a folder"
 Check ((($r.Started[0].Arguments -join ' ')) -notmatch 'INSTALLFOLDER') "and takes none: a scripted install names its folder with RGY_INSTALL_DIR, or has the installer's own"
