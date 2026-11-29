@@ -203,11 +203,11 @@ Check ($r.Stub[0] -notmatch '--name|--listen|pipe:') "[1] builds no pipe name an
 Check ($r.Started.Count -eq 0) "[1] starts nothing by hand"
 Check (($r.Said -join "`n") -match 'NEXT LOGON') "[1] says it starts at the next logon"
 
-# --- 4. [2]: the same registration, and the task is run --------------------
+# --- 4. [2]: the same registration, and the daemon is started via rgy-autostart start ---
 $r = Invoke-Hook -Lines $hook -Choice '2' -Version '0.1.10.5'
-Check ($r.Stub.Count -eq 1 -and $r.Stub[0] -like 'install --binary *') "[2] registers the same way"
-Check ($r.Started.Count -eq 1 -and $r.Started[0].FilePath -eq 'schtasks.exe') "[2] runs the task and nothing else: $($r.Started | ForEach-Object { $_.FilePath })"
-Check (($r.Started[0].Arguments -join ' ') -eq '/Run /TN rgy-searchd') "[2] runs schtasks /Run /TN rgy-searchd"
+Check ($r.Stub.Count -eq 2 -and $r.Stub[0] -like 'install --binary *') "[2] registers the same way"
+Check ($r.Stub[1] -eq 'start') "[2] starts the registered entry via rgy-autostart start: $($r.Stub -join ' ; ')"
+Check ($r.Started.Count -eq 0) "[2] needs no schtasks fallback when rgy-autostart start succeeds: $($r.Started | ForEach-Object { $_.FilePath })"
 Check (($r.Started | ForEach-Object { $_.FilePath }) -notcontains 'searchd.exe') "[2] never starts a searchd by hand"
 
 # --- 5. the service is already there ----------------------------------------
@@ -260,7 +260,7 @@ foreach ($name in 'rgy-avx2', 'rgy-znver4') {
     $variant = Lines-Of "$name.json" 'post_install'
     Check (($variant -join "`n") -eq ($hook -join "`n")) "$name carries the same hook as rgy"
     $r = Invoke-Hook -Lines $variant -Choice '2' -Version '0.1.10.5' -App $name
-    Check ($r.Stub.Count -eq 1 -and $r.Stub[0] -like 'install --binary *' -and $r.Stub[0] -notmatch '--name') "$name registers on the user's own pipe, under the default name: $($r.Stub[0])"
+    Check ($r.Stub.Count -eq 2 -and $r.Stub[0] -like 'install --binary *' -and $r.Stub[0] -notmatch '--name' -and $r.Stub[1] -eq 'start') "$name registers on the user's own pipe, under the default name, and starts it: $($r.Stub -join ' ; ')"
 }
 $git = Lines-Of 'rgy-git.json' 'post_install'
 Check (($git -join "`n") -eq ($hook -join "`n")) "rgy-git carries the same hook as rgy"
@@ -268,9 +268,9 @@ $r = Invoke-Hook -Lines $git -Version '0.1.10.4+r20261125.50edce2' -Installer 'm
 Check ($r.Web.Count -eq 0 -and $r.Started.Count -eq 0) "rgy-git's build version names no release, so no installer is fetched"
 Check (($r.Said -join "`n") -match 'has no installer that carries the service') "and it says why"
 
-# --- 8. the uninstaller: the daemon's entry alone --------------------------
+# --- 8. the uninstaller: the daemon's entry (plus legacy variant names), never the launcher ---
 $r = Invoke-Hook -Lines $uninstall -Version '0.1.10.5'
-Check ($r.Stub.Count -eq 1 -and $r.Stub[0] -eq 'uninstall --name rgy-searchd') "the uninstaller takes the daemon's entry out alone: $($r.Stub -join ' ; ')"
+Check ($r.Stub.Count -eq 4 -and $r.Stub[0] -eq 'uninstall --name rgy-searchd' -and ($r.Stub -join ' ') -notmatch 'rgxy|--launcher') "the uninstaller takes the daemon entries out alone: $($r.Stub -join ' ; ')"
 
 # --- 9. pre_install: the build the machine runs goes where the shims point ---
 # An extracted archive of the release, as Scoop hands it to pre_install: the
