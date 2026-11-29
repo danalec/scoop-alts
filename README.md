@@ -58,10 +58,11 @@ scheduler, so `scoop update` is normally enough.
 | [`rgx`](bucket/rgx.json) | [danalec/rgx](https://github.com/danalec/rgx) | Full-text search across PDFs, Office docs, archives, email and GGUF models (ripgrep-compatible) | — |
 | [`rgx-avx2`](bucket/rgx-avx2.json) | [danalec/rgx](https://github.com/danalec/rgx) | rgx build targeting AVX2 (Intel Haswell / AMD Excavator and newer) | — |
 | [`rgx-znver4`](bucket/rgx-znver4.json) | [danalec/rgx](https://github.com/danalec/rgx) | rgx build targeting AMD Zen 4 and newer | — |
-| [`rgy`](bucket/rgy.json) | [danalec/rgy](https://github.com/danalec/rgy) | File search engine and launcher: name search, content search, and a daemon behind both | — |
-| [`rgy-avx2`](bucket/rgy-avx2.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy build targeting AVX2 (Intel Haswell / AMD Excavator and newer) | — |
-| [`rgy-git`](bucket/rgy-git.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy built from source on your machine, with the SIMD your CPU carries — needs Rust and the MSVC build tools | — |
-| [`rgy-znver4`](bucket/rgy-znver4.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy build targeting AMD Zen 4 and newer | — |
+| [`rgy`](bucket/rgy.json) | [danalec/rgy](https://github.com/danalec/rgy) | File search engine and launcher (universal x86_64 with automatic portable/AVX2/Zen 4 selection, plus native ARM64) | — |
+| [`rgy-avx2`](bucket/rgy-avx2.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy pinned x86-64-v3 / AVX2 build (Intel Haswell / AMD Excavator and newer) | — |
+| [`rgy-avx512`](bucket/rgy-avx512.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy pinned generic x86-64-v4 / AVX-512 build (for AVX-512 CPUs) | — |
+| [`rgy-git`](bucket/rgy-git.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy built from source on your machine (x86_64 or ARM64), with the SIMD your CPU carries — needs Rust and the MSVC build tools | — |
+| [`rgy-znver4`](bucket/rgy-znver4.json) | [danalec/rgy](https://github.com/danalec/rgy) | rgy pinned AMD Zen 4+ build | — |
 | [`spotifast`](bucket/spotifast.json) | [crmne/spotifast](https://github.com/crmne/spotifast) | Native and fast Spotify client with local playback and Spotify Connect | — |
 | [`taskexplorer`](bucket/taskexplorer.json) | GitHub Releases | Advanced task manager with driver-level inspection | — |
 | [`thorium-avx2`](bucket/thorium-avx2.json) | GitHub Releases | Fastest Chromium fork with AVX2 compiler optimizations | `USER_DATA` |

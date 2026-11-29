@@ -1,11 +1,15 @@
 {
   "version": "0.1.10.6",
-  "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (AVX2 tuned)",
+  "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (pinned x86-64-v3 / AVX2 build)",
   "homepage": "https://github.com/danalec/rgy",
-  "license": "MIT OR Apache-2.0",
+  "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgy/releases",
-  "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.1.10.6/rgy-v0.1.10.6-avx2-windows.zip",
-  "hash": "sha256:b8e2cf822fb17b5ac74cf757d4ab363ad8bb47af069c391b86f03f638595efca",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.1.10.6/rgy-v0.1.10.6-avx2-windows.zip",
+      "hash": "sha256:b8e2cf822fb17b5ac74cf757d4ab363ad8bb47af069c391b86f03f638595efca"
+    }
+  },
   "bin": [
     [
       "rgy.exe",
@@ -14,6 +18,10 @@
     [
       "rgy-autostart.exe",
       "rgy-autostart-avx2"
+    ],
+    [
+      "rgxy.exe",
+      "rgxy-avx2"
     ],
     [
       "searchctl.exe",
@@ -35,7 +43,11 @@
     "regex": "\"tag_name\":\\s*\"rgy-v([\\d.]+)\""
   },
   "autoupdate": {
-    "url": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-avx2-windows.zip"
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-avx2-windows.zip"
+      }
+    }
   },
   "post_install": [
     "# The post-install choice for rgy on Scoop. The reference is",
@@ -104,15 +116,20 @@
     "    $choice = 'N'",
     "}",
     "if ($choice -eq '3') {",
-    "    $msiName = \"rgy-$version-x86_64.msi\"",
+    "    $hostArch = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITEW6432')",
+    "    if (-not $hostArch) { $hostArch = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE') }",
+    "    $msiArch = if ($architecture -eq 'arm64' -or $hostArch -eq 'ARM64') { 'aarch64' } else { 'x86_64' }",
+    "    $msiName = \"rgy-$version-$msiArch.msi\"",
     "    $msiUrl = \"https://github.com/danalec/rgy/releases/download/rgy-v$version/$msiName\"",
     "    $msi = Join-Path $env:TEMP $msiName",
     "    $fetched = $false",
     "    try {",
+    "        try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}",
     "        info \"  Downloading $msiName ...\"",
     "        Invoke-WebRequest -Uri $msiUrl -OutFile $msi -UseBasicParsing",
     "        # The release publishes the installer's digest beside it.",
     "        $sum = ((Invoke-WebRequest -Uri \"$msiUrl.sha256\" -UseBasicParsing).Content -split '\\s+')[0]",
+    "        if ($sum -notmatch '^[0-9a-fA-F]{64}$') { throw \"the published digest is malformed ($sum)\" }",
     "        $actual = (Get-FileHash $msi -Algorithm SHA256).Hash",
     "        if ($sum -ne $actual) { throw \"the digest does not match ($sum expected, $actual downloaded)\" }",
     "        $fetched = $true",
@@ -186,7 +203,7 @@
     "# take. The service, if the installer put it in, is Windows Installer's.",
     "$autostart = Join-Path $dir 'rgy-autostart.exe'",
     "if (Test-Path -LiteralPath $autostart) {",
-    "    foreach ($entry in 'rgy-searchd', 'rgy-searchd-avx2', 'rgy-searchd-znver4', 'rgy-searchd-git') {",
+    "    foreach ($entry in 'rgy-searchd', 'rgy-searchd-avx2', 'rgy-searchd-avx512', 'rgy-searchd-znver4', 'rgy-searchd-git') {",
     "        & $autostart uninstall --name $entry 2>&1 | Out-Null",
     "    }",
     "}"

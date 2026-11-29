@@ -115,6 +115,7 @@ function Invoke-Hook {
         [string]$Choice,
         [string]$Version,
         [string]$App = 'rgy',
+        [string]$Architecture = '64bit',
         [string]$Installer,
         [string]$InstallDir,
         # Whether somebody is at the keyboard, as the hook asks the platform.
@@ -142,6 +143,7 @@ function Invoke-Hook {
     $dir = Join-Path $stub $Version
     $version = $Version
     $appName = $App
+    $architecture = $Architecture
     $global = $false
     Invoke-Expression $text
     $stubLines = @()
@@ -160,8 +162,9 @@ function Lines-Of([string]$manifest, [string]$key) {
     @($json.$key)
 }
 
-# --- 1. every line of every hook parses -------------------------------------
-foreach ($name in 'rgy', 'rgy-avx2', 'rgy-znver4', 'rgy-git') {
+# --- 1. every line of every hook parses (plus architecture & bin checks) -----
+foreach ($name in 'rgy', 'rgy-avx2', 'rgy-avx512', 'rgy-znver4', 'rgy-git') {
+    $manifest = Get-Content -LiteralPath (Join-Path $Bucket "$name.json") -Raw | ConvertFrom-Json
     foreach ($key in 'pre_install', 'post_install', 'uninstaller') {
         $lines = @(Lines-Of "$name.json" $key | Where-Object { $null -ne $_ })
         if ($lines.Count -eq 0) { continue }
@@ -169,6 +172,21 @@ foreach ($name in 'rgy', 'rgy-avx2', 'rgy-znver4', 'rgy-git') {
         [void][System.Management.Automation.Language.Parser]::ParseInput(($lines -join "`n"), [ref]$tokens, [ref]$errors)
         Check ($errors.Count -eq 0) "$name.json $key parses ($($errors.Count) errors: $($errors | ForEach-Object { $_.Message }))"
     }
+    if ($manifest.installer -and $manifest.installer.script) {
+        $tokens = $null; $errors = $null
+        [void][System.Management.Automation.Language.Parser]::ParseInput((@($manifest.installer.script) -join "`n"), [ref]$tokens, [ref]$errors)
+        Check ($errors.Count -eq 0) "$name.json installer.script parses ($($errors.Count) errors: $($errors | ForEach-Object { $_.Message }))"
+    }
+    $binFlat = @($manifest.bin | ForEach-Object { if ($_ -is [array]) { $_[0] } else { $_ } })
+    Check ($binFlat -contains 'rgxy.exe') "$name.json exposes rgxy.exe in bin"
+}
+$rgyManifest = Get-Content -LiteralPath (Join-Path $Bucket 'rgy.json') -Raw | ConvertFrom-Json
+Check (($null -ne $rgyManifest.architecture.'64bit') -and ($null -ne $rgyManifest.architecture.'arm64')) "rgy.json carries both 64bit and arm64 architectures"
+Check (($null -eq $rgyManifest.url) -and ($null -eq $rgyManifest.hash)) "rgy.json has no top-level url/hash shadowing architecture"
+foreach ($name in 'rgy-avx2', 'rgy-avx512', 'rgy-znver4') {
+    $m = Get-Content -LiteralPath (Join-Path $Bucket "$name.json") -Raw | ConvertFrom-Json
+    Check (($null -ne $m.architecture.'64bit') -and ($null -eq $m.architecture.'arm64')) "$name.json is scoped to 64bit x86_64"
+    Check (($null -eq $m.url) -and ($null -eq $m.hash)) "$name.json has no top-level url/hash shadowing architecture"
 }
 
 $pre = Lines-Of 'rgy.json' 'pre_install'
@@ -255,8 +273,13 @@ $r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi' -InstallDir '
 Check (($r.Said -join "`n") -match 'exited with 3010; the service was not installed') "the installer's own exit code is said"
 Remove-Item Env:\RGY_TEST_EXIT
 
+$r = Invoke-Hook -Lines $hook -Version '0.1.10.5' -Installer 'msi' -Architecture 'arm64' -InstallDir 'D:\Tools\rgy'
+$armMsiUrl = "https://github.com/danalec/rgy/releases/download/rgy-v0.1.10.5/rgy-0.1.10.5-aarch64.msi"
+Check ($r.Web.Count -eq 2 -and $r.Web[0] -eq $armMsiUrl -and $r.Web[1] -eq "$armMsiUrl.sha256") "arm64 fetches the aarch64 MSI and its digest: $($r.Web -join ' ; ')"
+Check (($r.Started[0].Arguments -join ' ') -match 'rgy-0\.1\.10\.5-aarch64\.msi') "arm64 runs the aarch64 MSI: $(($r.Started[0].Arguments -join ' '))"
+
 # --- 7. the variants are the same hook, and it runs for them ---------------
-foreach ($name in 'rgy-avx2', 'rgy-znver4') {
+foreach ($name in 'rgy-avx2', 'rgy-avx512', 'rgy-znver4') {
     $variant = Lines-Of "$name.json" 'post_install'
     Check (($variant -join "`n") -eq ($hook -join "`n")) "$name carries the same hook as rgy"
     $r = Invoke-Hook -Lines $variant -Choice '2' -Version '0.1.10.5' -App $name
@@ -270,7 +293,7 @@ Check (($r.Said -join "`n") -match 'has no installer that carries the service') 
 
 # --- 8. the uninstaller: the daemon's entry (plus legacy variant names), never the launcher ---
 $r = Invoke-Hook -Lines $uninstall -Version '0.1.10.5'
-Check ($r.Stub.Count -eq 4 -and $r.Stub[0] -eq 'uninstall --name rgy-searchd' -and ($r.Stub -join ' ') -notmatch 'rgxy|--launcher') "the uninstaller takes the daemon entries out alone: $($r.Stub -join ' ; ')"
+Check ($r.Stub.Count -eq 5 -and $r.Stub[0] -eq 'uninstall --name rgy-searchd' -and ($r.Stub -join ' ') -match 'rgy-searchd-avx512' -and ($r.Stub -join ' ') -notmatch 'rgxy|--launcher') "the uninstaller takes the daemon entries out alone: $($r.Stub -join ' ; ')"
 
 # --- 9. pre_install: the build the machine runs goes where the shims point ---
 # An extracted archive of the release, as Scoop hands it to pre_install: the
@@ -279,7 +302,7 @@ Check ($r.Stub.Count -eq 4 -and $r.Stub[0] -eq 'uninstall --name rgy-searchd' -a
 # built above, which answers --cpu as the scenario says.
 $binaries = 'searchctl.exe', 'searchd.exe', 'rgy-autostart.exe', 'rgxy.exe', 'rgy.exe'
 function Invoke-PreInstall {
-    param([string]$Cpu, [switch]$NoBuilds, [switch]$NoSearchctl, [switch]$OnlyFolder, [string]$App = 'rgy')
+    param([string]$Cpu, [string]$BuildOverride = '', [switch]$NoBuilds, [switch]$NoSearchctl, [switch]$OnlyFolder, [string]$App = 'rgy')
     $dir = Join-Path $stub ("pre-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     foreach ($name in $binaries) { [IO.File]::WriteAllText((Join-Path $dir $name), "portable $name") }
@@ -292,19 +315,20 @@ function Invoke-PreInstall {
     }
     if ($OnlyFolder) { Remove-Item -LiteralPath (Join-Path $dir 'avx2') -Recurse -Force }
     if (-not $NoSearchctl) { Copy-Item -LiteralPath $cpuExe -Destination (Join-Path $dir 'searchctl.exe') -Force }
+    $before = @{}
+    foreach ($name in $binaries) { $before[$name] = [IO.File]::ReadAllBytes((Join-Path $dir $name)) }
     $env:RGY_TEST_CPU = $Cpu
+    $env:RGY_BUILD = $BuildOverride
     $script:said = @()
     $version = '0.1.10.5'
     $appName = $App
     # As Scoop runs it: the lines joined with newlines, as one script block,
     # in a session that stops on an error.
-    Invoke-Command ([scriptblock]::Create(($pre -join "`r`n")))
-    # What the root held before the hook, next to what it holds after: the
-    # root's searchctl.exe is the stand-in binary, not a file saying
-    # "portable", so "the portable build stays" is "every root file is what
-    # it was".
-    $before = @{}
-    foreach ($name in $binaries) { $before[$name] = [IO.File]::ReadAllBytes((Join-Path $dir $name)) }
+    try {
+        Invoke-Command ([scriptblock]::Create(($pre -join "`r`n")))
+    } finally {
+        Remove-Item Env:\RGY_BUILD -ErrorAction SilentlyContinue
+    }
     $root = @{}
     foreach ($name in $binaries) { $root[$name] = [IO.File]::ReadAllText((Join-Path $dir $name)) }
     $unchanged = 0
@@ -316,7 +340,7 @@ function Invoke-PreInstall {
 }
 Remove-Item Env:\RGY_TEST_CPU -ErrorAction SilentlyContinue
 Check (@($pre).Count -gt 0) "rgy carries a pre_install ($(@($pre).Count) lines)"
-foreach ($name in 'rgy-avx2', 'rgy-znver4', 'rgy-git') {
+foreach ($name in 'rgy-avx2', 'rgy-avx512', 'rgy-znver4', 'rgy-git') {
     Check (@(Lines-Of "$name.json" 'pre_install' | Where-Object { $null -ne $_ }).Count -eq 0) "$name carries no pre_install: it installs a build already chosen"
 }
 
@@ -331,6 +355,19 @@ $r = Invoke-PreInstall -Cpu 'avx2'
 $all = ($binaries | Where-Object { $r.Root[$_] -eq "avx2 $_" }).Count
 Check ($all -eq 5) "an AVX2 machine: all five root binaries are the avx2 build's ($all of 5)"
 Check (($r.Said -join "`n") -match 'the avx2 build is installed') "and it says so"
+
+$r = Invoke-PreInstall -Cpu 'znver4' -BuildOverride 'portable'
+Check ($r.Unchanged -eq 5) "RGY_BUILD=portable overrides znver4 auto-detection ($($r.Unchanged) of 5 unchanged)"
+Check (($r.Said -join "`n") -match 'keeping the portable build \(RGY_BUILD=portable\)') "and says why: $($r.Said -join ' ; ')"
+
+$r = Invoke-PreInstall -Cpu 'portable' -BuildOverride 'avx2'
+$all = ($binaries | Where-Object { $r.Root[$_] -eq "avx2 $_" }).Count
+Check ($all -eq 5) "RGY_BUILD=avx2 forces the avx2 build ($all of 5)"
+Check (($r.Said -join "`n") -match 'the avx2 build is installed \(RGY_BUILD=avx2\)') "and says why: $($r.Said -join ' ; ')"
+
+$r = Invoke-PreInstall -Cpu 'znver4' -BuildOverride 'bogus'
+Check ($r.Unchanged -eq 5) "unknown RGY_BUILD warns and keeps portable ($($r.Unchanged) of 5 unchanged)"
+Check (($r.Said -join "`n") -match 'WARN  rgy: unknown RGY_BUILD') "and emits a warning: $($r.Said -join ' ; ')"
 
 foreach ($case in @(@('portable', 'a machine that runs the portable build'), @('', 'a binary that prints nothing'), @('refuse', 'a binary that does not know --cpu'))) {
     $r = Invoke-PreInstall -Cpu $case[0]

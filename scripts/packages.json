@@ -128,8 +128,12 @@
       "\"tag_name\":\\s*\"rgy-v([\\d.]+)\""
     ],
     "download_url_template": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-x86_64-windows.zip",
-    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both",
-    "license": "MIT OR Apache-2.0"
+    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (universal x86_64 with automatic portable/AVX2/Zen 4 selection, plus native ARM64)",
+    "license": "Apache-2.0",
+    "architecture_templates": {
+      "64bit": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-x86_64-windows.zip",
+      "arm64": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-aarch64-windows.zip"
+    }
   },
   "rgy-avx2": {
     "homepage": "https://api.github.com/repos/danalec/rgy/releases/latest",
@@ -137,8 +141,17 @@
       "\"tag_name\":\\s*\"rgy-v([\\d.]+)\""
     ],
     "download_url_template": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-avx2-windows.zip",
-    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (AVX2 tuned)",
-    "license": "MIT OR Apache-2.0"
+    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (pinned x86-64-v3 / AVX2 build)",
+    "license": "Apache-2.0"
+  },
+  "rgy-avx512": {
+    "homepage": "https://api.github.com/repos/danalec/rgy/releases/latest",
+    "version_patterns": [
+      "\"tag_name\":\\s*\"rgy-v([\\d.]+)\""
+    ],
+    "download_url_template": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-avx512-windows.zip",
+    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (pinned generic x86-64-v4 / AVX-512 build)",
+    "license": "Apache-2.0"
   },
   "rgy-znver4": {
     "homepage": "https://api.github.com/repos/danalec/rgy/releases/latest",
@@ -146,8 +159,8 @@
       "\"tag_name\":\\s*\"rgy-v([\\d.]+)\""
     ],
     "download_url_template": "https://github.com/danalec/rgy/releases/download/rgy-v$version/rgy-v$version-znver4-windows.zip",
-    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (Zen 4+ tuned)",
-    "license": "MIT OR Apache-2.0"
+    "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (pinned AMD Zen 4+ build)",
+    "license": "Apache-2.0"
   },
   "ripgrep-all": {
     "homepage": "https://github.com/danalec/ripgrep-all/releases",
