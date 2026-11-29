@@ -40,12 +40,31 @@ public static class Program {
     }
 }
 '@
+# A second stand-in, for the hook that asks the machine which build it runs:
+# a searchctl.exe that prints what the scenario says -- a build's name, or
+# nothing, or the refusal of a binary that does not know the question.
+$cpuExe = Join-Path $stub 'searchctl.exe'
+$cpuSource = @'
+using System;
+public static class Program {
+    public static int Main(string[] args) {
+        string answer = Environment.GetEnvironmentVariable("RGY_TEST_CPU");
+        if (answer == "refuse") { Console.Error.WriteLine("searchctl: unknown option: --cpu"); return 2; }
+        Console.Out.WriteLine(answer == null ? "" : answer);
+        return 0;
+    }
+}
+'@
+$cpuSourceFile = Join-Path $stub 'cpu.cs'
+[IO.File]::WriteAllText($cpuSourceFile, $cpuSource)
 $sourceFile = Join-Path $stub 'stub.cs'
 [IO.File]::WriteAllText($sourceFile, $source)
 # Built by Windows PowerShell: its compiler makes an executable that runs on
 # its own, where the one in PowerShell 7 makes one that wants a runtime.
 & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -Path '$sourceFile' -OutputAssembly '$stubExe' -OutputType ConsoleApplication"
 if (-not (Test-Path -LiteralPath $stubExe)) { throw 'the stand-in rgy-autostart.exe could not be built' }
+& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "Add-Type -Path '$cpuSourceFile' -OutputAssembly '$cpuExe' -OutputType ConsoleApplication"
+if (-not (Test-Path -LiteralPath $cpuExe)) { throw 'the stand-in searchctl.exe could not be built' }
 $env:RGY_STUB_LOG = $stubLog
 
 # --- what stands in for the machine and the network -----------------------
@@ -143,12 +162,16 @@ function Lines-Of([string]$manifest, [string]$key) {
 
 # --- 1. every line of every hook parses -------------------------------------
 foreach ($name in 'rgy', 'rgy-avx2', 'rgy-znver4', 'rgy-git') {
-    foreach ($key in 'post_install', 'uninstaller') {
+    foreach ($key in 'pre_install', 'post_install', 'uninstaller') {
+        $lines = @(Lines-Of "$name.json" $key | Where-Object { $null -ne $_ })
+        if ($lines.Count -eq 0) { continue }
         $tokens = $null; $errors = $null
-        [void][System.Management.Automation.Language.Parser]::ParseInput(((Lines-Of "$name.json" $key) -join "`n"), [ref]$tokens, [ref]$errors)
+        [void][System.Management.Automation.Language.Parser]::ParseInput(($lines -join "`n"), [ref]$tokens, [ref]$errors)
         Check ($errors.Count -eq 0) "$name.json $key parses ($($errors.Count) errors: $($errors | ForEach-Object { $_.Message }))"
     }
 }
+
+$pre = Lines-Of 'rgy.json' 'pre_install'
 
 $hook = Lines-Of 'rgy.json' 'post_install'
 $uninstall = Lines-Of 'rgy.json' 'uninstaller'
@@ -248,6 +271,102 @@ Check (($r.Said -join "`n") -match 'has no installer that carries the service') 
 # --- 8. the uninstaller: the daemon's entry alone --------------------------
 $r = Invoke-Hook -Lines $uninstall -Version '0.1.10.5'
 Check ($r.Stub.Count -eq 1 -and $r.Stub[0] -eq 'uninstall --name rgy-searchd') "the uninstaller takes the daemon's entry out alone: $($r.Stub -join ' ; ')"
+
+# --- 9. pre_install: the build the machine runs goes where the shims point ---
+# An extracted archive of the release, as Scoop hands it to pre_install: the
+# portable build at the root, the two tuned ones under their names, each
+# file saying which build it is. The root's searchctl.exe is the stand-in
+# built above, which answers --cpu as the scenario says.
+$binaries = 'searchctl.exe', 'searchd.exe', 'rgy-autostart.exe', 'rgxy.exe', 'rgy.exe'
+function Invoke-PreInstall {
+    param([string]$Cpu, [switch]$NoBuilds, [switch]$NoSearchctl, [switch]$OnlyFolder, [string]$App = 'rgy')
+    $dir = Join-Path $stub ("pre-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    foreach ($name in $binaries) { [IO.File]::WriteAllText((Join-Path $dir $name), "portable $name") }
+    if (-not $NoBuilds) {
+        foreach ($tier in 'avx2', 'znver4') {
+            $build = Join-Path $dir $tier
+            New-Item -ItemType Directory -Force -Path $build | Out-Null
+            foreach ($name in $binaries) { [IO.File]::WriteAllText((Join-Path $build $name), "$tier $name") }
+        }
+    }
+    if ($OnlyFolder) { Remove-Item -LiteralPath (Join-Path $dir 'avx2') -Recurse -Force }
+    if (-not $NoSearchctl) { Copy-Item -LiteralPath $cpuExe -Destination (Join-Path $dir 'searchctl.exe') -Force }
+    $env:RGY_TEST_CPU = $Cpu
+    $script:said = @()
+    $version = '0.1.10.5'
+    $appName = $App
+    # As Scoop runs it: the lines joined with newlines, as one script block,
+    # in a session that stops on an error.
+    Invoke-Command ([scriptblock]::Create(($pre -join "`r`n")))
+    # What the root held before the hook, next to what it holds after: the
+    # root's searchctl.exe is the stand-in binary, not a file saying
+    # "portable", so "the portable build stays" is "every root file is what
+    # it was".
+    $before = @{}
+    foreach ($name in $binaries) { $before[$name] = [IO.File]::ReadAllBytes((Join-Path $dir $name)) }
+    $root = @{}
+    foreach ($name in $binaries) { $root[$name] = [IO.File]::ReadAllText((Join-Path $dir $name)) }
+    $unchanged = 0
+    foreach ($name in $binaries) {
+        $now = [IO.File]::ReadAllBytes((Join-Path $dir $name))
+        if ([Convert]::ToBase64String($now) -eq [Convert]::ToBase64String($before[$name])) { $unchanged++ }
+    }
+    [pscustomobject]@{ Said = @($script:said); Root = $root; Dir = $dir; Unchanged = $unchanged }
+}
+Remove-Item Env:\RGY_TEST_CPU -ErrorAction SilentlyContinue
+Check (@($pre).Count -gt 0) "rgy carries a pre_install ($(@($pre).Count) lines)"
+foreach ($name in 'rgy-avx2', 'rgy-znver4', 'rgy-git') {
+    Check (@(Lines-Of "$name.json" 'pre_install' | Where-Object { $null -ne $_ }).Count -eq 0) "$name carries no pre_install: it installs a build already chosen"
+}
+
+$r = Invoke-PreInstall -Cpu 'znver4'
+$all = ($binaries | Where-Object { $r.Root[$_] -eq "znver4 $_" }).Count
+Check ($all -eq 5) "a Zen 4 machine: all five root binaries are the znver4 build's ($all of 5)"
+Check (($r.Said -join "`n") -match 'the znver4 build is installed: this machine runs it \(rgy --cpu says so\)') "and it says so: $($r.Said -join ' ; ')"
+Check ([IO.File]::ReadAllText((Join-Path $r.Dir 'znver4\searchctl.exe')) -eq 'znver4 searchctl.exe') "the build's folder is left as it was"
+Check ([IO.File]::ReadAllText((Join-Path $r.Dir 'avx2\searchctl.exe')) -eq 'avx2 searchctl.exe') "and the other build's"
+
+$r = Invoke-PreInstall -Cpu 'avx2'
+$all = ($binaries | Where-Object { $r.Root[$_] -eq "avx2 $_" }).Count
+Check ($all -eq 5) "an AVX2 machine: all five root binaries are the avx2 build's ($all of 5)"
+Check (($r.Said -join "`n") -match 'the avx2 build is installed') "and it says so"
+
+foreach ($case in @(@('portable', 'a machine that runs the portable build'), @('', 'a binary that prints nothing'), @('refuse', 'a binary that does not know --cpu'))) {
+    $r = Invoke-PreInstall -Cpu $case[0]
+    $kept = $r.Unchanged
+    Check ($kept -eq 5) "$($case[1]): the portable build stays ($kept of 5)"
+    Check (($r.Said -join "`n") -notmatch 'build is installed') "$($case[1]): and nothing claims a tuned build was"
+}
+Remove-Item Env:\RGY_TEST_CPU -ErrorAction SilentlyContinue
+
+$r = Invoke-PreInstall -Cpu 'znver4' -NoSearchctl
+$kept = $r.Unchanged
+Check ($kept -eq 5) "no searchctl.exe to ask: the portable build stays, and the hook does not fail ($kept of 5)"
+
+$r = Invoke-PreInstall -Cpu 'znver4' -NoBuilds
+$kept = $r.Unchanged
+Check ($kept -eq 5) "an archive with one build on a Zen 4 machine: the portable build stays ($kept of 5)"
+Check (($r.Said -join "`n") -match 'this archive carries only the portable one') "and it says why: $($r.Said -join ' ; ')"
+
+$r = Invoke-PreInstall -Cpu 'avx2' -OnlyFolder
+$kept = $r.Unchanged
+Check ($kept -eq 5) "a machine's build missing from a half-built archive: nothing is copied ($kept of 5)"
+
+# The word the hook prints a package's name by is the app's, on either
+# Scoop: the older one names it $appName, the current one $app. In the
+# script's own scope, where no function parameter shadows either.
+foreach ($case in @(@('rgy', 'rgy'), @('rgy-avx2', ''), @('', 'rgy-avx2'), @('', ''))) {
+    $script:said = @()
+    $dir = Join-Path $stub '0.1.10.5'; $version = '0.1.10.5'; $global = $false
+    $appName = $case[0]; $app = $case[1]
+    $text = ($hook -join "`n").Replace('[Environment]::UserInteractive', "(`$env:RGY_TEST_INTERACTIVE -eq '1')")
+    $env:RGY_TEST_INTERACTIVE = '0'
+    Invoke-Expression $text
+    $want = if ($case[1]) { $case[1] } elseif ($case[0]) { $case[0] } else { 'rgy' }
+    Check (($script:said -join "`n") -match ("RGY_INSTALLER = 'msi'; scoop install " + [regex]::Escape($want) + "\)")) "appName='$($case[0])', app='$($case[1])': the sentence says scoop install $want ($(($script:said | Where-Object { $_ -match 'scoop install' }) -join ' ; '))"
+}
+Remove-Variable app -ErrorAction SilentlyContinue
 
 Remove-Item -Recurse -Force $stub -ErrorAction SilentlyContinue
 [Console]::Out.WriteLine("scoop hook: $script:checks checks, $script:failures failed ($($PSVersionTable.PSVersion))")
