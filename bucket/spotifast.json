@@ -1,12 +1,12 @@
 {
-  "version": "0.17.1",
+  "version": "0.17.3",
   "description": "Native and fast Spotify client - one lightweight Rust app for your whole library, local playback, and Spotify Connect",
   "homepage": "https://github.com/crmne/spotifast",
   "license": "MIT",
   "changelog": "https://github.com/crmne/spotifast/releases/tag/v0.12.0",
-  "url": "https://github.com/crmne/spotifast/releases/download/v0.17.1/spotifast-v0.17.1-x86_64-pc-windows-msvc.zip",
-  "hash": "sha256:985468cea3eb0484bf24fa8b325a96b0a3c078a67cc8523acba7f08dd2b78526",
-  "extract_dir": "spotifast-v0.17.1-x86_64-pc-windows-msvc",
+  "url": "https://github.com/crmne/spotifast/releases/download/v0.17.3/spotifast-v0.17.3-x86_64-pc-windows-msvc.zip",
+  "hash": "sha256:ae3a08533f90242441d0a922b9bdab42aab3a57bf2f65f314b577f3fbc1b381b",
+  "extract_dir": "spotifast-v0.17.3-x86_64-pc-windows-msvc",
   "bin": "spotifast.exe",
   "shortcuts": [
     [
