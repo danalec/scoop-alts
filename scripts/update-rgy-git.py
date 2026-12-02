@@ -26,7 +26,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 SCRIPTS_DIR = Path(__file__).parent
 sys.path.append(str(SCRIPTS_DIR))
@@ -50,9 +50,26 @@ CARGO_VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)
 PAGE_RE = re.compile(r"^release-(?P<base>\d+\.\d+\.\d+)(?:\.(?P<fix>\d+))?\.md$")
 
 
+def _headers() -> Dict[str, str]:
+    """The headers every API call carries.
+
+    The token is what keeps the hourly sweep inside the quota: without it
+    the calls are anonymous, the sixty requests an hour run out half way
+    through the bucket, and the packages that come last in the sweep are the
+    ones that stay behind. The bucket's own detector sends the same header,
+    and this updater has to do the same or it is the one package that never
+    updates.
+    """
+    headers = {"Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
 def _get_json(url: str, timeout: int = 30) -> Any:
     """Fetch and decode a JSON document."""
-    response = requests.get(url, timeout=timeout, headers={"Accept": "application/vnd.github+json"})
+    response = requests.get(url, timeout=timeout, headers=_headers())
     response.raise_for_status()
     return response.json()
 
