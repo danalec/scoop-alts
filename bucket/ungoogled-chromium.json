@@ -1,10 +1,10 @@
 {
-  "version": "158.0.8127.88-1.1",
+  "version": "158.0.8127.107-1.1",
   "description": "Ungoogled Chromium - Google Chromium without Google's integration",
   "homepage": "https://api.github.com/repos/ungoogled-software/ungoogled-chromium-windows/releases/latest",
   "license": "BSD-3-Clause",
-  "url": "https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/download/158.0.8127.88-1.1/ungoogled-chromium_158.0.8127.88-1.1_windows_x64.zip",
-  "hash": "sha256:655e039901f3efe9e8b6308397ab9f528ae86617bce844125626d24b82494633",
+  "url": "https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/download/158.0.8127.107-1.1/ungoogled-chromium_158.0.8127.107-1.1_windows_x64.zip",
+  "hash": "sha256:962185d5444fd0fa852b0d4ccbf1773a55c1797394621c087c85464cfc7b3cb4",
   "bin": "chrome.exe",
   "shortcuts": [
     [
@@ -12,7 +12,7 @@
       "Ungoogled Chromium"
     ]
   ],
-  "extract_dir": "ungoogled-chromium_158.0.8127.88-1.1_windows_x64",
+  "extract_dir": "ungoogled-chromium_158.0.8127.107-1.1_windows_x64",
   "post_install": [
     "$shouldRun = $false",
     "if ($env:SCOOP_SET_DEFAULT_BROWSER -eq '1') { $shouldRun = $true }",
