@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/ahk/releases",
   "url": "https://github.com/danalec/ahk/releases/download/v0.8.0/ahk-v0.8.0-x86_64-windows.zip",
-  "hash": "sha256:fcdd06c0f065a1c3418fd67b99bb646d47699329e7e99abb109312b22afc9c9f",
+  "hash": "sha256:a91489979aef5cc037a2618286cedf7200996d637078dbd80b36f38390f4e880",
   "extract_dir": "ahk-v0.8.0-x86_64-windows",
   "bin": "ahk.exe",
   "checkver": {
