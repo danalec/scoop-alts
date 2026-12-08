@@ -697,3 +697,118 @@ def test_list_archive_binaries_reads_the_app_root(monkeypatch):
     binaries = module.list_archive_binaries(KUNA_WINDOWS_URL, "kuna-v1.984-windows-x86_64")
 
     assert binaries == ["kuna.exe"]
+
+
+# --------------------------------------------------------------------------- rgx-git
+
+
+RGX_GIT_SHA = "1dfbc6f1234567890abcdef1234567890abcdef12"
+RGX_GIT_DATE = "2026-12-08T12:39:06Z"
+RGX_GIT_CARGO_TOML = """
+[workspace]
+members = ["crates/rgx-core"]
+
+[package]
+name = "rgx-search"
+version = "0.1.15"
+edition = "2021"
+
+[dependencies]
+rgx-core = { path = "crates/rgx-core", version = "0.1.15" }
+"""
+
+
+@pytest.fixture
+def rgx_git(tmp_path):
+    """The rgx-git updater with network access replaced by fakes."""
+    import base64
+
+    module = load_updater("update-rgx-git")
+    module.BUCKET_FILE = tmp_path / "rgx-git.json"
+    encoded_cargo = base64.b64encode(RGX_GIT_CARGO_TOML.encode("utf-8")).decode("ascii")
+
+    class _RgxGitFakeRequests:
+        def get(self, url, **kwargs):
+            if url == module.COMMIT_URL:
+                return _Response(
+                    {
+                        "sha": RGX_GIT_SHA,
+                        "commit": {"committer": {"date": RGX_GIT_DATE}},
+                    }
+                )
+            if url.endswith("/Cargo.toml?ref=main"):
+                return _Response({"content": encoded_cargo})
+            raise AssertionError(f"unexpected URL: {url}")
+
+    module.requests = _RgxGitFakeRequests()
+    module.calculate_sha256 = lambda url: "c" * 64
+    return module
+
+
+def test_rgx_git_package_version_reads_package_section_only():
+    module = load_updater("update-rgx-git")
+    toml_text = """
+[workspace.package]
+version = "9.9.9"
+
+[package]
+# comment
+name = "rgx-search"
+version = "0.1.15"
+
+[dependencies]
+foo = { version = "1.2.3" }
+"""
+    assert module.package_version(toml_text) == "0.1.15"
+
+    with pytest.raises(ValueError):
+        module.package_version("[workspace]\nmembers = []\n")
+
+
+def test_rgx_git_update_writes_version_url_and_hash(rgx_git):
+    write_manifest(
+        rgx_git.BUCKET_FILE,
+        {"version": "0.0.0", "url": "https://old", "hash": f"sha256:{'0' * 64}"},
+    )
+
+    assert rgx_git.update_manifest() is True
+
+    manifest = read_manifest(rgx_git.BUCKET_FILE)
+    assert manifest["version"] == "0.1.15+r20261208.1dfbc6f"
+    assert manifest["url"] == rgx_git.TARBALL_URL
+    assert manifest["hash"] == f"sha256:{'c' * 64}"
+
+
+def test_rgx_git_update_is_a_noop_when_version_matches(rgx_git):
+    write_manifest(
+        rgx_git.BUCKET_FILE,
+        {
+            "version": "0.1.15+r20261208.1dfbc6f",
+            "url": rgx_git.TARBALL_URL,
+            "hash": f"sha256:{'d' * 64}",
+        },
+    )
+    rgx_git.calculate_sha256 = lambda url: (_ for _ in ()).throw(
+        AssertionError("should not download tarball when version matches")
+    )
+
+    assert rgx_git.update_manifest() is True
+
+    manifest = read_manifest(rgx_git.BUCKET_FILE)
+    assert manifest["hash"] == f"sha256:{'d' * 64}"
+
+
+def test_rgx_git_update_rewrites_when_forced(rgx_git):
+    write_manifest(
+        rgx_git.BUCKET_FILE,
+        {
+            "version": "0.1.15+r20261208.1dfbc6f",
+            "url": rgx_git.TARBALL_URL,
+            "hash": f"sha256:{'d' * 64}",
+        },
+    )
+
+    assert rgx_git.update_manifest(force=True) is True
+
+    manifest = read_manifest(rgx_git.BUCKET_FILE)
+    assert manifest["hash"] == f"sha256:{'c' * 64}"
