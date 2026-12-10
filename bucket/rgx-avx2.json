@@ -1,12 +1,12 @@
 {
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "High-performance full-text search across PDFs, Office documents, ZIP archives, email, media metadata and GGUF/LLM model files (ripgrep-compatible CLI, zero external dependencies, AVX2 tuned)",
   "homepage": "https://github.com/danalec/rgx",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgx/releases",
-  "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.1.15/rgx-v0.1.15-avx2-windows.zip",
-  "hash": "sha256:f363db327862d3c9763819ed63f830c3fda08d831944cee5320961b603e07913",
-  "extract_dir": "rgx-v0.1.15-avx2-windows",
+  "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.1.16/rgx-v0.1.16-avx2-windows.zip",
+  "hash": "sha256:90b39a2dce2cbe1340a6fdcb942b5e94d7db60c170138cef50d39d224fd494db",
+  "extract_dir": "rgx-v0.1.16-avx2-windows",
   "bin": [
     [
       "rgx.exe",
