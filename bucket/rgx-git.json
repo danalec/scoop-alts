@@ -1,11 +1,11 @@
 {
-  "version": "0.1.15+r20261210.acfb964",
+  "version": "0.1.16+r20261210.9f29fde",
   "description": "High-performance full-text search across PDFs, Office documents, ZIP archives, email, media metadata and GGUF/LLM model files (built from source for x86_64 or ARM64, SIMD detected)",
   "homepage": "https://github.com/danalec/rgx",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgx/releases",
   "url": "https://github.com/danalec/rgx/archive/refs/heads/main.tar.gz",
-  "hash": "sha256:a5aaaf61896c3794f51cf6213ef4032d37b2a1b0d32caf5f3326dd1da1a7f1aa",
+  "hash": "sha256:23bf89fedaffa5bb67bfdd08a1301755f6220a281610d256c8f0c59953e01465",
   "installer": {
     "script": [
       "$ErrorActionPreference = 'Stop'",
