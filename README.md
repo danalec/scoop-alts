@@ -55,7 +55,7 @@ scheduler, so `scoop update` is normally enough.
 | [`ntoptimizer`](bucket/ntoptimizer.json) | NTDev | Lightweight Windows performance tuning and debloating utility | — |
 | [`ripgrep-all`](bucket/ripgrep-all.json) | [danalec/ripgrep-all](https://github.com/danalec/ripgrep-all) | Ripgrep wrapper searching inside PDFs, e-books, Office files and archives | — |
 | [`ripgrep-all-znver4`](bucket/ripgrep-all-znver4.json) | [danalec/ripgrep-all](https://github.com/danalec/ripgrep-all) | ripgrep-all build targeting AMD Zen 4 and newer | — |
-| [`rgx`](bucket/rgx.json) | [danalec/rgx](https://github.com/danalec/rgx) | Full-text search across PDFs, Office docs, archives, email and GGUF models (ripgrep-compatible) | — |
+| [`rgx`](bucket/rgx.json) | [danalec/rgx](https://github.com/danalec/rgx) | Full-text search across PDFs, Office docs, archives, email and GGUF models (per-machine MSI installer: x64 with automatic portable/AVX2/Zen 4 selection + native ARM64, requires admin/UAC) | — |
 | [`rgx-avx2`](bucket/rgx-avx2.json) | [danalec/rgx](https://github.com/danalec/rgx) | rgx build targeting AVX2 (Intel Haswell / AMD Excavator and newer) | — |
 | [`rgx-git`](bucket/rgx-git.json) | [danalec/rgx](https://github.com/danalec/rgx) | rgx built from source on your machine (x86_64 or ARM64), with the SIMD your CPU carries — needs Rust and the MSVC build tools | — |
 | [`rgx-znver4`](bucket/rgx-znver4.json) | [danalec/rgx](https://github.com/danalec/rgx) | rgx build targeting AMD Zen 4 and newer | — |
