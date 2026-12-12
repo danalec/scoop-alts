@@ -1,16 +1,16 @@
 {
-  "version": "1.5.29",
+  "version": "1.5.30",
   "description": "Antigravity CLI (agy) - An agentic coding assistant in your terminal by Google DeepMind",
   "homepage": "https://antigravity.google",
   "license": "Freeware",
   "architecture": {
     "64bit": {
-      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.29-4984632496750592/windows-x64/cli_windows_x64.exe#/agy.exe",
-      "hash": "sha256:1e6bc614f11310a6c6e9c6d643d3309f071d7d9f099e7e24c9007f0fea59e88c"
+      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/windows-x64/cli_windows_x64.exe#/agy.exe",
+      "hash": "sha256:5e7a6620d8b46f020381b7e0b39b40eb962714e6c41f603dbb3311085c8efd66"
     },
     "arm64": {
-      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.29-4984632496750592/windows-arm/cli_windows_arm64.exe#/agy.exe",
-      "hash": "sha256:be5ea15ffb58c82f7f59ee028b0d59bde28e9ef18287671c6325810d4573fb59"
+      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.30-6546581994995712/windows-arm/cli_windows_arm64.exe#/agy.exe",
+      "hash": "sha256:c47d8c1939696ebf8f6b8976b4d0dd00e676e88a01c32c3e769b6345b8dbfd7b"
     }
   },
   "bin": [
