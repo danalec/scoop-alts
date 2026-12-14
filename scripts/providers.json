@@ -10,6 +10,7 @@
   "update-hdd-lff-portable.py": "other",
   "update-harmony.py": "github",
   "update-kuna.py": "github",
+  "update-moonlight-qt.py": "github",
   "update-ntoptimizer.py": "other",
   "update-ripgrep-all.py": "github",
   "update-ripgrep-all-znver4.py": "github",
