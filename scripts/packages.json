@@ -86,6 +86,19 @@
     "description": "HDD Low Level Format Tool (Portable) - A utility for low-level formatting of SATA, IDE, SAS, SCSI or SSD drives",
     "license": "Freeware"
   },
+  "moonlight-qt": {
+    "homepage": "https://api.github.com/repos/danalec/moonlight-qt/releases/latest",
+    "version_patterns": [
+      "\"tag_name\":\\s*\"v?([\\d.]+)\""
+    ],
+    "download_url_template": "https://github.com/danalec/moonlight-qt/releases/download/v$version/MoonlightPortable-x64-$version.zip",
+    "description": "Open source PC client for NVIDIA GameStream and Sunshine (fork with clipboard sync and mouse wheel scroll scaling)",
+    "license": "GPL-3.0-only",
+    "architecture_templates": {
+      "64bit": "https://github.com/danalec/moonlight-qt/releases/download/v$version/MoonlightPortable-x64-$version.zip",
+      "arm64": "https://github.com/danalec/moonlight-qt/releases/download/v$version/MoonlightPortable-arm64-$version.zip"
+    }
+  },
   "ntoptimizer": {
     "homepage": "https://bestorderflow.com/",
     "version_patterns": [
