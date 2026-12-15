@@ -7,11 +7,11 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.4.0/rgy-v0.4.0-x86_64-windows.zip",
-      "hash": "sha256:ca22c9e333cc009900debb98160d7d40a7aa1f530f0504df2a24f06273d9a08b"
+      "hash": "sha256:9c1dd7e12e67a38bd64a66761b86a95737af190d8a56debcfb4f912a7ffd630d"
     },
     "arm64": {
       "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.4.0/rgy-v0.4.0-aarch64-windows.zip",
-      "hash": "sha256:40cc72859e964008a84bd622a98386dc46cbe4d7e1abb63df25dd33913505a8d"
+      "hash": "sha256:7aa8ecadd64ecac59eed2bbd237fe7884c3175524ce537673a7d8f24406fbf3d"
     }
   },
   "bin": [
