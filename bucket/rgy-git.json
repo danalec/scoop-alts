@@ -1,11 +1,11 @@
 {
-  "version": "0.4.0+r20261215.78aacba",
+  "version": "0.4.1+r20261215.0d74662",
   "description": "Whole-filesystem name search and content search in one stack (built from source for x86_64 or ARM64, SIMD detected)",
   "homepage": "https://github.com/danalec/rgy",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgy/releases",
   "url": "https://github.com/danalec/rgy/archive/refs/heads/main.tar.gz",
-  "hash": "sha256:c55c98bccf95c64e33deac3a51d2f42cbcce52fc09c93e90b3af85b8a96def56",
+  "hash": "sha256:decef6226a3721606c8a933970ac832fb294ae34eb33f55e1ab9d170548cf5e6",
   "installer": {
     "script": [
       "$ErrorActionPreference = 'Stop'",
