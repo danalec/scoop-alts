@@ -1,17 +1,17 @@
 {
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (universal x86_64 with automatic portable/AVX2/Zen 4 selection, plus native ARM64)",
   "homepage": "https://github.com/danalec/rgy",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgy/releases",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.3.3/rgy-v0.3.3-x86_64-windows.zip",
-      "hash": "sha256:6cce45bc8dc860b16a9b005fa26c8cecbedc9704bdf94d7a23c8f963bd0f8acd"
+      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.4.0/rgy-v0.4.0-x86_64-windows.zip",
+      "hash": "sha256:baba41012ffa47ef527cfb3b01a27d38151537882cb3f32681f4ac34e48f705f"
     },
     "arm64": {
-      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.3.3/rgy-v0.3.3-aarch64-windows.zip",
-      "hash": "sha256:e2bcd8cf28a43027739c419036f92a640e6e34ced825f4577627142e47511751"
+      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.4.0/rgy-v0.4.0-aarch64-windows.zip",
+      "hash": "sha256:5e0d5b615c78789c46f1658d1468e55a62db502829cdf57a69cbb67a42c21c92"
     }
   },
   "bin": [
