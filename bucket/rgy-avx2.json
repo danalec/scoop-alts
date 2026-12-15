@@ -7,7 +7,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.4.0/rgy-v0.4.0-avx2-windows.zip",
-      "hash": "sha256:8ece6070d04111314eb655d461638f37e1ffbcf9e9525b1c2a12cd8b13781b16"
+      "hash": "sha256:f278c104dedc2ae13c2e590f48afa8329865614a1d59bb82a2e89e4e11d7a9b5"
     }
   },
   "bin": [
