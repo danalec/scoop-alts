@@ -1,55 +1,55 @@
 {
-    "version": "0.4.0",
-    "description": "High-performance full-text search across PDFs, Office documents, ZIP archives, email, media metadata and GGUF/LLM model files (Windows MSI installer: per-machine, automatic portable/AVX2/Zen 4 selection on x64 plus native ARM64)",
-    "homepage": "https://github.com/danalec/rgx",
-    "license": "Apache-2.0",
-    "changelog": "https://github.com/danalec/rgx/releases",
-    "architecture": {
-        "64bit": {
-            "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.4.0/rgx-0.4.0-x86_64.msi#/setup.msi_",
-            "hash": "sha256:bf98bd85e1174702a34c20fb9d2f33e1691c66f95188f58ea607f6025f95f745"
-        },
-        "arm64": {
-            "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.4.0/rgx-0.4.0-aarch64.msi#/setup.msi_",
-            "hash": "sha256:ae8f971eca90577009941358984d3c633bc486f89eaffa58af51feb5f6546944"
-        }
+  "version": "0.5.0",
+  "description": "High-performance full-text search across PDFs, Office documents, ZIP archives, email, media metadata and GGUF/LLM model files (Windows MSI installer: per-machine, automatic portable/AVX2/Zen 4 selection on x64 plus native ARM64)",
+  "homepage": "https://github.com/danalec/rgx",
+  "license": "Apache-2.0",
+  "changelog": "https://github.com/danalec/rgx/releases",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.5.0/rgx-0.5.0-x86_64.msi#/setup.msi_",
+      "hash": "sha256:258917611346f6e57cb229eeceef2ec950860cdb812a5b4e98d2410b7c1dac27"
     },
-    "installer": {
-        "script": [
-            "$msi = Join-Path $dir 'setup.msi_'",
-            "if (-not (Test-Path -LiteralPath $msi)) { throw \"rgx MSI installer not found at $msi\" }",
-            "$arguments = @('/i', \"`\"$msi`\"\", '/qn', '/norestart')",
-            "if ($env:RGX_INSTALL_DIR) { $arguments += \"INSTALLFOLDER=`\"$env:RGX_INSTALL_DIR`\"\" }",
-            "$p = Start-Process -FilePath 'msiexec.exe' -ArgumentList $arguments -Verb RunAs -Wait -PassThru",
-            "if ($p.ExitCode -notin @(0, 3010)) { throw \"rgx MSI installer exited with code $($p.ExitCode)\" }"
-        ]
-    },
-    "uninstaller": {
-        "script": [
-            "$msi = Join-Path $dir 'setup.msi_'",
-            "if (Test-Path -LiteralPath $msi) {",
-            "    $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/x', \"`\"$msi`\"\", '/qn', '/norestart') -Verb RunAs -Wait -PassThru",
-            "    if ($p.ExitCode -notin @(0, 1605, 3010)) { warn \"rgx MSI uninstaller exited with code $($p.ExitCode)\" }",
-            "}"
-        ]
-    },
-    "notes": [
-        "rgx was installed per-machine via the Windows Installer (MSI) to 'C:\\Program Files\\rgx' (or $env:RGX_INSTALL_DIR) and added to the system PATH.",
-        "Open a new terminal if 'rgx' is not yet on your PATH. Set $env:RGX_INSTALL_DIR before installing to customize the folder.",
-        "For portable, non-admin Scoop installs, use rgx-avx2, rgx-znver4, or rgx-git."
-    ],
-    "checkver": {
-        "url": "https://api.github.com/repos/danalec/rgx/releases/latest",
-        "regex": "\"tag_name\":\\s*\"rgx-v?([\\d.]+)\""
-    },
-    "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://github.com/danalec/rgx/releases/download/rgx-v$version/rgx-$version-x86_64.msi#/setup.msi_"
-            },
-            "arm64": {
-                "url": "https://github.com/danalec/rgx/releases/download/rgx-v$version/rgx-$version-aarch64.msi#/setup.msi_"
-            }
-        }
+    "arm64": {
+      "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.5.0/rgx-0.5.0-aarch64.msi#/setup.msi_",
+      "hash": "sha256:3435f8624f8b8005bdfd9b332441d96d9bc38dd5ddd43c08d6898b5ecf52cf43"
     }
+  },
+  "installer": {
+    "script": [
+      "$msi = Join-Path $dir 'setup.msi_'",
+      "if (-not (Test-Path -LiteralPath $msi)) { throw \"rgx MSI installer not found at $msi\" }",
+      "$arguments = @('/i', \"`\"$msi`\"\", '/qn', '/norestart')",
+      "if ($env:RGX_INSTALL_DIR) { $arguments += \"INSTALLFOLDER=`\"$env:RGX_INSTALL_DIR`\"\" }",
+      "$p = Start-Process -FilePath 'msiexec.exe' -ArgumentList $arguments -Verb RunAs -Wait -PassThru",
+      "if ($p.ExitCode -notin @(0, 3010)) { throw \"rgx MSI installer exited with code $($p.ExitCode)\" }"
+    ]
+  },
+  "uninstaller": {
+    "script": [
+      "$msi = Join-Path $dir 'setup.msi_'",
+      "if (Test-Path -LiteralPath $msi) {",
+      "    $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/x', \"`\"$msi`\"\", '/qn', '/norestart') -Verb RunAs -Wait -PassThru",
+      "    if ($p.ExitCode -notin @(0, 1605, 3010)) { warn \"rgx MSI uninstaller exited with code $($p.ExitCode)\" }",
+      "}"
+    ]
+  },
+  "notes": [
+    "rgx was installed per-machine via the Windows Installer (MSI) to 'C:\\Program Files\\rgx' (or $env:RGX_INSTALL_DIR) and added to the system PATH.",
+    "Open a new terminal if 'rgx' is not yet on your PATH. Set $env:RGX_INSTALL_DIR before installing to customize the folder.",
+    "For portable, non-admin Scoop installs, use rgx-avx2, rgx-znver4, or rgx-git."
+  ],
+  "checkver": {
+    "url": "https://api.github.com/repos/danalec/rgx/releases/latest",
+    "regex": "\"tag_name\":\\s*\"rgx-v?([\\d.]+)\""
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/danalec/rgx/releases/download/rgx-v$version/rgx-$version-x86_64.msi#/setup.msi_"
+      },
+      "arm64": {
+        "url": "https://github.com/danalec/rgx/releases/download/rgx-v$version/rgx-$version-aarch64.msi#/setup.msi_"
+      }
+    }
+  }
 }
