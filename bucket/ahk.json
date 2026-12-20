@@ -1,12 +1,12 @@
 {
-  "version": "0.9.13",
+  "version": "0.9.14",
   "description": "An AutoHotkey interpreter written in Rust, running v1/v2/v2.1/KeySharp scripts on Windows and Linux",
   "homepage": "https://github.com/danalec/ahk",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/ahk/releases",
-  "url": "https://github.com/danalec/ahk/releases/download/v0.9.13/ahk-v0.9.13-x86_64-windows.zip",
-  "hash": "sha256:90c8e2c5aa4b175eda009586029b4c516a88fccf9524c47da10805161746fa94",
-  "extract_dir": "ahk-v0.9.13-x86_64-windows",
+  "url": "https://github.com/danalec/ahk/releases/download/v0.9.14/ahk-v0.9.14-x86_64-windows.zip",
+  "hash": "sha256:5d583ad82ec2994a14a367c951a809740d42576d630556443b5b4cec65d741db",
+  "extract_dir": "ahk-v0.9.14-x86_64-windows",
   "bin": "ahk.exe",
   "checkver": {
     "url": "https://api.github.com/repos/danalec/ahk/releases/latest",
