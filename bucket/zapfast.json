@@ -1,12 +1,12 @@
 {
-  "version": "0.22.1",
+  "version": "0.22.2",
   "description": "Fast, native WhatsApp client in Rust and egui",
   "homepage": "https://github.com/crmne/zapfast",
   "license": "MIT",
   "changelog": "https://github.com/crmne/zapfast/releases/tag/v0.15.0",
-  "url": "https://github.com/crmne/zapfast/releases/download/v0.22.1/zapfast-v0.22.1-x86_64-pc-windows-msvc.zip",
-  "hash": "sha256:004d07413076ae6871340e302ea7079c4e61bc5f67e66574d143ec67aeb24583",
-  "extract_dir": "zapfast-v0.22.1-x86_64-pc-windows-msvc",
+  "url": "https://github.com/crmne/zapfast/releases/download/v0.22.2/zapfast-v0.22.2-x86_64-pc-windows-msvc.zip",
+  "hash": "sha256:2c28906f5adb1e1ccbed7fca7b0c28e814a55d501180041c1879696f6464f1c7",
+  "extract_dir": "zapfast-v0.22.2-x86_64-pc-windows-msvc",
   "bin": "zapfast.exe",
   "shortcuts": [
     [
