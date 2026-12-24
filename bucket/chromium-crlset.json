@@ -1,10 +1,10 @@
 {
-  "version": "11014",
+  "version": "11016",
   "description": "Chromium's certificate revocation list",
   "homepage": "https://www.chromium.org/Home/chromium-security/crlsets/",
   "license": "BSD-3-Clause",
-  "url": "https://www.google.com/dl/release2/chrome_component/bww3dv4pmly34h7f7s2ldrjn7m_11014/hfnkpimlhhgieaddgfemjhofmfblmnib_11014_all_ac5hbmkir4e55dgeguwfovcgucjq.crx3",
-  "hash": "sha256:8e723630e4356a2fe77e824b3405c4f9bd158aa45e26757e146db3bfe9b84a27",
+  "url": "https://www.google.com/dl/release2/chrome_component/acz7bwovzqf3vicwufzar6ribjpq_11016/hfnkpimlhhgieaddgfemjhofmfblmnib_11016_all_oayxlew4tvy2eky3okfewwkp4a.crx3",
+  "hash": "sha256:1e1838730119512cfff63f7b1adbb07bc15cf5cbd385546a00c2c3640497473c",
   "installer": {
     "script": [
       "$dest = \"$dir\\CertificateRevocation\"",
