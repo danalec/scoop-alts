@@ -1,13 +1,13 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Fast, native file search engine and launcher: name search, content search, and a daemon behind both (pinned AMD Zen 4+ build)",
   "homepage": "https://github.com/danalec/rgy",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgy/releases",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.9.2/rgy-v0.9.2-znver4-windows.zip",
-      "hash": "sha256:c58be87f8fa35f3cfba8aa487efd08fff1ee8086ce9009198ef16e6f02a204d6"
+      "url": "https://github.com/danalec/rgy/releases/download/rgy-v0.9.3/rgy-v0.9.3-znver4-windows.zip",
+      "hash": "sha256:fde92e6fb9f1f8d1a6be1dd164657f51ab19b5831ca571822136adac766732aa"
     }
   },
   "bin": [
