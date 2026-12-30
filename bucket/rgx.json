@@ -1,17 +1,17 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "High-performance full-text search across PDFs, Office documents, ZIP archives, email, media metadata and GGUF/LLM model files (Windows MSI installer: per-machine, automatic portable/AVX2/Zen 4 selection on x64 plus native ARM64)",
   "homepage": "https://github.com/danalec/rgx",
   "license": "Apache-2.0",
   "changelog": "https://github.com/danalec/rgx/releases",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.9.0/rgx-0.9.0-x86_64.msi#/setup.msi_",
-      "hash": "sha256:084cbe5793d67452ab92212c90fba3407f658c5cf9a3462bad90e4ffa2d4d914"
+      "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.10.0/rgx-0.10.0-x86_64.msi#/setup.msi_",
+      "hash": "sha256:99f7054062f3852147629588535b60e313ef4afbe3891ab83a37be9f8a39e9de"
     },
     "arm64": {
-      "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.9.0/rgx-0.9.0-aarch64.msi#/setup.msi_",
-      "hash": "sha256:4ae626d86aa2a31cfafa9b15eee63fa5e5ef8f6b40c368801c5016c18e5118ab"
+      "url": "https://github.com/danalec/rgx/releases/download/rgx-v0.10.0/rgx-0.10.0-aarch64.msi#/setup.msi_",
+      "hash": "sha256:a27f8cd31e10b8fdcce4aa12777b717ab77ae73d995b9fceb835130b18bf850a"
     }
   },
   "installer": {
