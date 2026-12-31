@@ -1,11 +1,11 @@
 {
-  "version": "0.117.0",
+  "version": "0.118.0",
   "description": "One live dashboard for every AI coding tool, synced across every machine.",
   "homepage": "https://github.com/Javis603/token-monitor",
   "license": "MIT",
   "changelog": "https://github.com/Javis603/token-monitor/releases",
-  "url": "https://github.com/Javis603/token-monitor/releases/download/v0.117.0/Token-Monitor-Setup-0.117.0.exe#/setup.exe",
-  "hash": "sha256:626ed593e68bad1cef5170f60ea5ebd818f3c93be4526fb5cade9c60106b95eb",
+  "url": "https://github.com/Javis603/token-monitor/releases/download/v0.118.0/Token-Monitor-Setup-0.118.0.exe#/setup.exe",
+  "hash": "sha256:82a68ce2870332c173f95edca4c786aa5c146e5df38348371561b453eefe373f",
   "installer": {
     "script": "Start-Process -Wait \"$dir\\setup.exe\" -ArgumentList '/S', \"/D=$dir\""
   },
