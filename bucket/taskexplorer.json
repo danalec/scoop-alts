@@ -1,11 +1,11 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Advanced task manager with deep process, thread, memory, handle, and system inspection panels",
   "homepage": "https://github.com/DavidXanatos/TaskExplorer",
   "license": "Freeware",
   "changelog": "https://github.com/DavidXanatos/TaskExplorer/releases",
-  "url": "https://github.com/DavidXanatos/TaskExplorer/releases/download/v2.1.1/TaskExplorer-v2.1.1.exe#/setup.exe",
-  "hash": "sha256:01c5fafaa6cbc677bf31090fdfc19aa6ed0720c8c4748098f34fd49315847b9c",
+  "url": "https://github.com/DavidXanatos/TaskExplorer/releases/download/v2.2.0/TaskExplorer-v2.2.0.exe#/setup.exe",
+  "hash": "sha256:b4c29175d8b89b0a1cae6152643e1cef645b463db3778e42e1d6735317eeee00",
   "installer": {
     "script": [
       "$args = @('/VERYSILENT', '/SP-', '/NORESTART', \"/DIR=$dir\")",
